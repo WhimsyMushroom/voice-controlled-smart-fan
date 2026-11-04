@@ -1,0 +1,27 @@
+.pio
+.pio/
+
+# AWS IoT credentials - NEVER upload to GitHub
+certs/
+*.pem
+*.pem.crt
+*.pem.key
+
+lib/aws/certs/embedded_certs.h
+
+# PlatformIO and ESP-IDF generated files
+.pio/
+build/
+managed_components/
+sdkconfig
+sdkconfig.*
+
+# Temporary backup files
+*.backup
+
+# IDE files
+.vscode/
+.idea/
+
+# AWS certificate directory
+lib/aws/certs/

@@ -1,0 +1,11 @@
+menu "Smart Fan Configuration"
+
+    config WIFI_SSID
+        string "WiFi Network Name (SSID)"
+        default ""
+
+    config WIFI_PASSWORD
+        string "WiFi Password"
+        default ""
+
+endmenu
