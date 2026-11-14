@@ -1,0 +1,46 @@
+﻿name: ESP32 Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Create temporary build-only certificate header
+        run: |
+          mkdir -p lib/aws/certs
+          cat > lib/aws/certs/embedded_certs.h <<'EOF'
+          #ifndef EMBEDDED_CERTS_H
+          #define EMBEDDED_CERTS_H
+          #define AWS_ROOT_CA "CI_BUILD_ONLY"
+          #define AWS_DEVICE_CERT "CI_BUILD_ONLY"
+          #define AWS_DEVICE_KEY "CI_BUILD_ONLY"
+          #endif
+          EOF
+
+      - name: Build ESP32 firmware
+        run: pio run -e esp32dev
+
+      - name: Upload firmware artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: .pio/build/esp32dev/*.bin
