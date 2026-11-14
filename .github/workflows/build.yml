@@ -18,7 +18,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.x'
+          python-version: '3.13'
 
       - name: Install PlatformIO
         run: pip install platformio
@@ -44,3 +44,4 @@ jobs:
         with:
           name: esp32-firmware
           path: .pio/build/esp32dev/*.bin
+
