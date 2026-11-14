@@ -30,7 +30,11 @@ static void wifi_event_handler(
     else if (event_base == WIFI_EVENT &&
              event_id == WIFI_EVENT_STA_DISCONNECTED) {
 
-        ESP_LOGW(TAG, "Wi-Fi disconnected. Reconnecting...");
+        wifi_event_sta_disconnected_t *disconnected =
+            (wifi_event_sta_disconnected_t *)event_data;
+
+        ESP_LOGW(TAG, "Wi-Fi disconnected. Reason code: %d",
+                 disconnected->reason);
 
         if (wifi_params.on_failed != NULL) {
             wifi_params.on_failed();
