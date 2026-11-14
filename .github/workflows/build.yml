@@ -1,4 +1,4 @@
-﻿name: ESP32 Build
+name: ESP32 Build
 
 on:
   push:
@@ -22,6 +22,34 @@ jobs:
 
       - name: Install PlatformIO
         run: pip install platformio
+      - name: Configure Wi-Fi credentials
+        env:
+          WIFI_SSID: ${{ secrets.WIFI_SSID }}
+          WIFI_PASSWORD: ${{ secrets.WIFI_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          ssid = os.environ["WIFI_SSID"]
+          password = os.environ["WIFI_PASSWORD"]
+
+          if not ssid or not password:
+              raise SystemExit("Missing Wi-Fi GitHub Actions secrets.")
+
+          def escape(value):
+              if "\n" in value or "\r" in value:
+                  raise SystemExit("Wi-Fi settings cannot contain newlines.")
+              return value.replace("\\", "\\\\").replace('"', '\\"')
+
+          defaults = (
+              f'CONFIG_WIFI_SSID="{escape(ssid)}"\n'
+              f'CONFIG_WIFI_PASSWORD="{escape(password)}"\n'
+          )
+
+          Path("sdkconfig.defaults").write_text(defaults, encoding="utf-8")
+          print("Wi-Fi configuration created successfully.")
+          PY
 
       - name: Create AWS certificate header
         env:
