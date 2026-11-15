@@ -12,8 +12,8 @@
 #define BUTTON_COUNT 4
 #define RELAY_COUNT 3
 
-#define RELAY_ON_LEVEL  1
-#define RELAY_OFF_LEVEL 0
+#define RELAY_ON_LEVEL  0
+#define RELAY_OFF_LEVEL 1
 
 #define BUTTON_DEBOUNCE_MS 50
 
@@ -220,3 +220,4 @@ void apphw_init(appbtn_fan_changed_f callback)
 
     ESP_LOGI(TAG, "Hardware initialized");
 }
+
