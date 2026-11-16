@@ -75,26 +75,66 @@ uint8_t apphw_get_state(void)
 }
 
 
-/* Monitor physical buttons */
+/* Monitor physical buttons with debounce */
 static void button_task(void *param)
 {
-    int previous_state[BUTTON_COUNT] = {1, 1, 1, 1};
+    int last_read[BUTTON_COUNT];
+    int stable_state[BUTTON_COUNT];
+
+    TickType_t last_change[BUTTON_COUNT];
+
+    TickType_t now = xTaskGetTickCount();
+
+    /* Read initial button states */
+    for (int i = 0; i < BUTTON_COUNT; i++) {
+
+        last_read[i] =
+            gpio_get_level(button_map[i].btn_pin);
+
+        stable_state[i] = last_read[i];
+
+        last_change[i] = now;
+
+        ESP_LOGI(
+            TAG,
+            "Initial GPIO %d level: %d",
+            button_map[i].btn_pin,
+            last_read[i]
+        );
+    }
 
     while (1) {
+
+        now = xTaskGetTickCount();
+
         for (int i = 0; i < BUTTON_COUNT; i++) {
 
-            int current_state =
+            int reading =
                 gpio_get_level(button_map[i].btn_pin);
 
-            /* Detect button press (HIGH to LOW) */
-            if (previous_state[i] == 1 &&
-                current_state == 0) {
+            /* Detect a change in the raw reading */
+            if (reading != last_read[i]) {
 
-                vTaskDelay(
-                    pdMS_TO_TICKS(BUTTON_DEBOUNCE_MS)
+                last_read[i] = reading;
+                last_change[i] = now;
+            }
+
+            /* Confirm the reading after debounce period */
+            if ((now - last_change[i]) >=
+                    pdMS_TO_TICKS(BUTTON_DEBOUNCE_MS) &&
+                stable_state[i] != last_read[i]) {
+
+                stable_state[i] = last_read[i];
+
+                ESP_LOGI(
+                    TAG,
+                    "GPIO %d stable level: %d",
+                    button_map[i].btn_pin,
+                    stable_state[i]
                 );
 
-                if (gpio_get_level(button_map[i].btn_pin) == 0) {
+                /* Buttons are active-low */
+                if (stable_state[i] == 0) {
 
                     if (state_callback != NULL) {
                         state_callback(button_map[i].val);
@@ -110,12 +150,9 @@ static void button_task(void *param)
                     );
                 }
             }
-
-            previous_state[i] =
-                gpio_get_level(button_map[i].btn_pin);
         }
 
-        vTaskDelay(pdMS_TO_TICKS(20));
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }
 
@@ -183,3 +220,4 @@ void apphw_init(appbtn_fan_changed_f callback)
 
     ESP_LOGI(TAG, "Hardware initialized");
 }
+

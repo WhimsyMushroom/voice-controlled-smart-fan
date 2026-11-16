@@ -2,7 +2,7 @@ name: ESP32 Build
 
 on:
   push:
-    branches: [main]
+    branches: [main, diagnostics/button-input]
   pull_request:
     branches: [main]
   workflow_dispatch:
