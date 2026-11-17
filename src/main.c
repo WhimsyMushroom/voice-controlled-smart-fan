@@ -7,13 +7,24 @@
 
 static const char *TAG = "SMART_FAN";
 
+static const char *fan_speed_label(uint8_t speed)
+{
+    switch (speed) {
+        case 0:   return "OFF";
+        case 33:  return "LOW";
+        case 66:  return "MEDIUM";
+        case 100: return "HIGH";
+        default:  return "UNKNOWN";
+    }
+}
+
 static void fan_state_changed(uint8_t speed)
 {
     apphw_set_state(speed);
     appaws_publish(speed);
 
-    ESP_LOGI(TAG, "Fan speed changed to %u%%",
-             (unsigned int)speed);
+    ESP_LOGI(TAG, "Fan speed changed to %s",
+             fan_speed_label(speed));
 }
 
 static void wifi_connected(void)

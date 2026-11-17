@@ -9,6 +9,17 @@
 
 #define TAG "APP_HW"
 
+static const char *fan_speed_label(uint8_t speed)
+{
+    switch (speed) {
+        case 0:   return "OFF";
+        case 33:  return "LOW";
+        case 66:  return "MEDIUM";
+        case 100: return "HIGH";
+        default:  return "UNKNOWN";
+    }
+}
+
 #define BUTTON_COUNT 4
 #define RELAY_COUNT 3
 
@@ -64,7 +75,7 @@ void apphw_set_state(uint8_t val)
 
     fan_state = val;
 
-    ESP_LOGI(TAG, "Fan state: %u%%", val);
+    ESP_LOGI(TAG, "Fan state: %s", fan_speed_label(val));
 }
 
 
@@ -145,8 +156,8 @@ static void button_task(void *param)
 
                     ESP_LOGI(
                         TAG,
-                        "Button pressed: %u%%",
-                        button_map[i].val
+                        "Button pressed: %s",
+                        fan_speed_label(button_map[i].val)
                     );
                 }
             }
