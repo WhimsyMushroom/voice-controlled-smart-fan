@@ -1,0 +1,27 @@
+﻿name: Native Fan Tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile native tests
+        run: |
+          gcc -std=c11 -Wall -Wextra \
+            -Itest/native/include \
+            -Ilib/hw \
+            lib/hw/app_hw.c \
+            test/native/mock_gpio.c \
+            test/native/mock_freertos.c \
+            test/native/test_app_hw.c \
+            -o test/native/test_app_hw
+
+      - name: Run native tests
+        run: ./test/native/test_app_hw
