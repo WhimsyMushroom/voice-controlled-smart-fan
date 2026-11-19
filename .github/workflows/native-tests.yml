@@ -1,4 +1,4 @@
-﻿name: Native Fan Tests
+name: Native Fan Tests
 
 on:
   push:
@@ -6,6 +6,7 @@ on:
 
 jobs:
   test:
+    name: Native Hardware Logic Tests
     runs-on: ubuntu-latest
 
     steps:
@@ -18,6 +19,7 @@ jobs:
             -Itest/native/include \
             -Ilib/hw \
             lib/hw/app_hw.c \
+            lib/hw/fan_logic.c \
             test/native/mock_gpio.c \
             test/native/mock_freertos.c \
             test/native/test_app_hw.c \
