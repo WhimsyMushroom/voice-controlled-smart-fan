@@ -1,5 +1,11 @@
 idf_component_register(
-    SRCS "app_hw.c"
-    INCLUDE_DIRS "."
-    REQUIRES esp_driver_gpio freertos
+    SRCS
+        "app_hw.c"
+        "fan_logic.c"
+    INCLUDE_DIRS
+        "."
+    REQUIRES
+        driver
+        freertos
+        log
 )

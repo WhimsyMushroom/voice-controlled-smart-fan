@@ -1,5 +1,6 @@
 
 #include "app_hw.h"
+#include "fan_logic.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -51,27 +52,20 @@ static appbtn_fan_changed_f state_callback = NULL;
 /* Set fan speed */
 void apphw_set_state(uint8_t val)
 {
-    if (val != 0 && val != 33 &&
-        val != 66 && val != 100) {
-
+    if (!appfan_speed_is_valid(val)) {
         ESP_LOGW(TAG, "Invalid fan state: %u", val);
         return;
     }
 
-    /* Turn off all relays first */
-    for (int i = 0; i < RELAY_COUNT; i++) {
-        gpio_set_level(relay_pins[i], RELAY_OFF_LEVEL);
-    }
+    uint8_t relay_mask = appfan_relay_mask(val);
 
-    /* Activate the selected relay */
-    if (val == 33) {
-        gpio_set_level(APP_RELAY1, RELAY_ON_LEVEL);
-    }
-    else if (val == 66) {
-        gpio_set_level(APP_RELAY2, RELAY_ON_LEVEL);
-    }
-    else if (val == 100) {
-        gpio_set_level(APP_RELAY3, RELAY_ON_LEVEL);
+    for (int i = 0; i < RELAY_COUNT; i++) {
+        int relay_level =
+            (relay_mask & (1U << i))
+                ? RELAY_ON_LEVEL
+                : RELAY_OFF_LEVEL;
+
+        gpio_set_level(relay_pins[i], relay_level);
     }
 
     fan_state = val;
@@ -232,4 +226,5 @@ void apphw_init(appbtn_fan_changed_f callback)
 
     ESP_LOGI(TAG, "Hardware initialized");
 }
+
 

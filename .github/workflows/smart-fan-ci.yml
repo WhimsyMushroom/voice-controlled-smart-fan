@@ -1,0 +1,52 @@
+name: Smart Fan CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - "**"
+  workflow_dispatch:
+
+jobs:
+  native-tests:
+    name: Native Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install CMake and GCC
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential
+
+      - name: Configure native tests
+        run: cmake -S tests -B build/tests
+
+      - name: Compile native tests
+        run: cmake --build build/tests
+
+      - name: Run unit tests
+        run: ctest --test-dir build/tests --output-on-failure
+
+  esp32-build:
+    name: ESP32 Firmware Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build ESP32 firmware
+        run: pio run

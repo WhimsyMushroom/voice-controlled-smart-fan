@@ -1,0 +1,70 @@
+﻿name: ESP32 Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Create AWS certificate header
+        env:
+          AWS_ROOT_CA: ${{ secrets.AWS_ROOT_CA }}
+          AWS_DEVICE_CERT: ${{ secrets.AWS_DEVICE_CERT }}
+          AWS_DEVICE_KEY: ${{ secrets.AWS_DEVICE_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+
+          names = ["AWS_ROOT_CA", "AWS_DEVICE_CERT", "AWS_DEVICE_KEY"]
+          for name in names:
+              if not os.environ.get(name):
+                  raise SystemExit(f"Missing GitHub Actions secret: {name}")
+
+          def c_string(value):
+              value = value.replace("\r\n", "\n").replace("\r", "\n").strip()
+              value = value.replace("\\", "\\\\").replace('"', '\\"')
+              value = value.replace("\n", "\\n")
+              return '"' + value + '"'
+
+          header = (
+              "#ifndef EMBEDDED_CERTS_H\n"
+              "#define EMBEDDED_CERTS_H\n"
+              f"#define AWS_ROOT_CA {c_string(os.environ['AWS_ROOT_CA'])}\n"
+              f"#define AWS_DEVICE_CERT {c_string(os.environ['AWS_DEVICE_CERT'])}\n"
+              f"#define AWS_DEVICE_KEY {c_string(os.environ['AWS_DEVICE_KEY'])}\n"
+              "#endif\n"
+          )
+
+          output = Path("lib/aws/certs/embedded_certs.h")
+          output.parent.mkdir(parents=True, exist_ok=True)
+          output.write_text(header, encoding="utf-8")
+          print("AWS certificate header created successfully.")
+          PY
+
+      - name: Build ESP32 firmware
+        run: pio run -e esp32dev
+
+      - name: Upload firmware artifacts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: esp32-firmware
+          path: .pio/build/esp32dev/*.bin
