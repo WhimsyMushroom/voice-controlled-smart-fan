@@ -1,170 +1,157 @@
-﻿# Voice-Controlled Smart Fan – ESP32 Relay Control System
+﻿Voice-Controlled Smart Fan — ESP32 Relay-Control System
+Project Overview
+The Voice-Controlled Smart Fan project is an ESP32-based fan-control prototype. Its current verified firmware scope is the control of three relay outputs to represent four operating states: OFF, LOW, MEDIUM, and HIGH.
 
-## 1. Project Overview
+The firmware uses FreeRTOS tasks to separate input monitoring and fan-state control. The relay-selection logic is kept independent of physical hardware so it can be tested natively without connecting the ESP32 or relay modules.
+Scope note: The current verified work covers relay-control logic, native software tests, and an ESP32 firmware build. The fan motor itself is not connected or physically tested. LOW, MEDIUM, and HIGH are logical operating labels represented by relay outputs; they are not measured motor speeds. Do not describe voice control, AWS connectivity, or remote operation as completed unless those functions have been separately integrated and demonstrated.
 
-The Voice-Controlled Smart Fan project is an ESP32-based relay-control system designed to demonstrate how different operating levels can be selected and represented through relay outputs.
+Project Information
+Item	Details
+Microcontroller	ESP32-WROOM / ESP32 Dev Module
+Framework	ESP-IDF
+RTOS	FreeRTOS
+Language	C
+Build environment	PlatformIO
+Automated verification	GitHub Actions
+Repository	voice-controlled-smart-fan
+Main branch	main
 
-The ESP32 serves as the main controller. It receives input commands and activates the corresponding relay output according to the selected operating level.
 
-**Important:** This project currently uses relay outputs to verify the control logic. An actual fan motor is not connected or operated by the system. LOW, MEDIUM, and HIGH represent relay-control states rather than measured fan speeds.
+Student: [Enter your name]
+Course / Section: [Enter course and section]
+Institution: [Enter institution]
+Instructor: [Enter instructor]
+Date: [Enter submission date]
+Objectives
+- Develop an ESP32-based relay-control application.
+- Represent OFF, LOW, MEDIUM, and HIGH using three relay outputs.
+- Use FreeRTOS tasks to organize the control application.
+- Reject unsupported fan-speed values.
+- Separate hardware-independent fan logic from hardware-specific GPIO control.
+- Verify the fan logic through native automated tests.
+- Verify that the ESP32 firmware compiles through GitHub Actions.
+Features and Current Scope
+- Four logical fan states: OFF, LOW (33%), MEDIUM (66%), and HIGH (100%).
+- Three relay-control outputs.
+- FreeRTOS-based application structure.
+- Button input handling with debounce.
+- Hardware-independent relay-mask decision logic.
+- Native unit tests that run without physical hardware.
+- GitHub Actions workflows for native tests and ESP32 firmware compilation.
+The labels 33%, 66%, and 100% identify the project's selected logical levels. They do not represent measured airflow, RPM, or electrical power.
+Hardware Configuration
+The target board is an ESP32-WROOM / ESP32 Dev Module. The project configuration uses the PlatformIO esp32dev environment with the ESP-IDF framework.
+GPIO Assignment
+Function	ESP32 GPIO
+OFF button	19
+LOW / 33% button	18
+MEDIUM / 66% button	5
+HIGH / 100% button	17
+Output enable (OE)	27
+Relay output 1	32
+Relay output 2	33
+Relay output 3	25
 
-## 2. Project Objectives
 
-The project aims to:
+The relay logic configured in the project is active-HIGH (RELAY_ON_LEVEL = 1, RELAY_OFF_LEVEL = 0). Confirm the actual relay board's input requirements and wiring before connecting hardware. This documentation does not replace the relay module's datasheet or safe electrical installation practices.
+Operating States and Relay Mapping
+The control logic represents four states with three relay outputs.
+Selected state	Logical value	Relay mask	Meaning
+OFF	0%	0x00	All relay outputs off
+LOW	33%	0x01	Relay output 1 selected
+MEDIUM	66%	0x02	Relay output 2 selected
+HIGH	100%	0x04	Relay output 3 selected
 
-- Use an ESP32 as the main controller.
-- Demonstrate control of three relay outputs.
-- Provide four selectable operating states: OFF, LOW, MEDIUM, and HIGH.
-- Activate the correct relay for each selected state.
-- Ensure that only the intended relay is activated at a time.
-- Reject unsupported operating values.
-- Verify the relay-selection logic through native software testing.
 
-## 3. Hardware Configuration
+Only the corresponding relay output is selected for each non-zero state. Unsupported values are rejected by the validation logic and must not activate a relay.
+Software Architecture
+The project separates the hardware interface from the fan decision logic.
+```mermaid
+flowchart TD
+    A[Button inputs] --> B[FreeRTOS input monitoring]
+    B --> C[Fan-state control]
+    C --> D[Fan logic validation]
+    D --> E[Relay mask selection]
+    E --> F[Hardware GPIO interface]
+    F --> G[Three relay outputs]
+```
+Main Software Areas
+File / module	Responsibility
+src/main.c	Application entry point and task setup
+lib/hw/app_hw.c / app_hw.h	Hardware GPIO and button/relay interface
+lib/hw/fan_logic.c / fan_logic.h	Hardware-independent speed validation and relay-mask logic
+lib/wifi/app_wifi.c / app_wifi.h	Wi-Fi module
+lib/aws/app_aws.c / app_aws.h	AWS-related module
 
-| Component | ESP32 GPIO |
-|---|---:|
-| OFF Button | GPIO 19 |
-| LOW Button (33%) | GPIO 18 |
-| MEDIUM Button (66%) | GPIO 5 |
-| HIGH Button (100%) | GPIO 17 |
-| Output Enable (OE) | GPIO 27 |
-| Relay 1 | GPIO 32 |
-| Relay 2 | GPIO 33 |
-| Relay 3 | GPIO 25 |
 
-### Relay Configuration
+The Wi-Fi and AWS source files are part of the project structure. Their presence alone does not establish that cloud connectivity or remote control has been successfully tested.
+FreeRTOS Operation
+The application uses FreeRTOS rather than a single blocking loop. Input monitoring and control work are organized as tasks, with task communication used to pass requested fan states to the control logic.
 
-The project uses three relay channels from two 2-channel relay modules.
+The button assignments are:
+- GPIO 19: OFF
+- GPIO 18: LOW (33%)
+- GPIO 5: MEDIUM (66%)
+- GPIO 17: HIGH (100%)
+A debounce interval of 50 ms is configured for button handling.
+Add or revise the task names, priorities, queue details, and timing values here if the final source code changes. Do not claim a specific task priority or queue configuration unless it is present in the submitted firmware.
 
-The relay outputs use active-HIGH logic:
+Testing and Verification
+The project has two GitHub Actions workflows:
+1. Native Fan Tests — compiles and runs the hardware-independent fan logic tests on the native environment.
+2. ESP32 Build — compiles the firmware for the esp32dev target using ESP-IDF.
+Native Test Results
+The latest recorded successful run reported:
+Test case	Result
+Fan OFF	PASS
+Fan LOW (33%)	PASS
+Fan MEDIUM (66%)	PASS
+Fan HIGH (100%)	PASS
+Invalid speed rejected	PASS
+Total	5 passed, 0 failed
 
-- HIGH (1): Relay activated.
-- LOW (0): Relay deactivated.
 
-## 4. Operating States and Relay Mapping
+The native tests verify the decision logic. They do not prove that the physical relay modules, wiring, fan motor, or buttons operate correctly.
+ESP32 Build
+The ESP32 Build GitHub Actions workflow completed successfully for the recorded main commit. A successful build confirms compilation for the configured target; it is not a physical hardware test.
+- Repository Actions page: View GitHub Actions
+- Recorded commit: 35a96e26533093ed9e95443656e3d140439280e8
+Check the Actions page for the latest run before final submission, as workflow results can change with later commits.
+Evidence
 
-| Operating State | Assigned Level | Relay 1 | Relay 2 | Relay 3 |
-|---|---:|---|---|---|
-| OFF | 0% | OFF | OFF | OFF |
-| LOW | 33% | ON | OFF | OFF |
-| MEDIUM | 66% | OFF | ON | OFF |
-| HIGH | 100% | OFF | OFF | ON |
+### Prototype Photos
 
-Only one relay should be activated at a time. Selecting OFF deactivates all three relay outputs.
+**Prototype – Photo 1**
 
-The percentages are assigned control levels used to demonstrate the relay-selection logic. They are not actual measurements of motor speed.
+![Smart Fan Prototype 1](docs/evidence/smart-fan-prototype-1.jpg)
 
-## 5. System Operation
+**Prototype – Photo 2**
 
-The system follows this general process:
+![Smart Fan Prototype 2](docs/evidence/smart-fan-prototype-2.jpg)
 
-1. The ESP32 initializes the GPIO pins used for the buttons, output enable, and relay channels.
-2. The controller receives an operating-state selection.
-3. The selected value is checked against the supported settings.
-4. The ESP32 activates the relay assigned to that setting.
-5. The other relay outputs remain deactivated.
-6. The current operating state can be checked through the hardware-control functions.
+### Native Test Results
 
-Unsupported values are rejected. For example, a 50% command is invalid because it is not one of the four supported settings. The previous valid state is maintained.
+![Native Tests Passed](docs/evidence/native-tests-passed.png)
 
-## 6. Software Structure
+### Demonstration Video
 
-| File | Purpose |
-|---|---|
-| `src/main.c` | Main application entry point |
-| `lib/hw/app_hw.c` | GPIO initialization and relay-control implementation |
-| `lib/hw/app_hw.h` | Hardware pin definitions and function declarations |
-| `lib/wifi/app_wifi.c` | Wi-Fi module implementation |
-| `lib/wifi/app_wifi.h` | Wi-Fi function declarations |
-| `lib/aws/app_aws.c` | AWS module implementation |
-| `lib/aws/app_aws.h` | AWS function declarations |
+[Watch the Smart Fan Demonstration](docs/evidence/smart-fan-demonstration.mp4)
 
-The project uses a modular structure to separate hardware, Wi-Fi, and AWS-related functions.
-
-The presence of Wi-Fi and AWS modules in the project structure does not, by itself, establish that remote or voice control is fully operational.
-
-## 7. Native Hardware Logic Testing
-
-The project includes native C tests that verify the relay-control logic without requiring a physical ESP32 board or connected relay modules.
-
-The tests use mock GPIO and FreeRTOS functions to simulate hardware behavior.
-
-### Test Coverage
-
-| No. | Test Case | Expected Result |
-|---:|---|---|
-| 1 | Fan OFF (0%) | State is 0%; all relay outputs are OFF. |
-| 2 | Fan LOW (33%) | State is 33%; only Relay 1 is ON. |
-| 3 | Fan MEDIUM (66%) | State is 66%; only Relay 2 is ON. |
-| 4 | Fan HIGH (100%) | State is 100%; only Relay 3 is ON. |
-| 5 | Invalid Speed (50%) | The invalid value is rejected, and the previous valid state is maintained. |
-
-### Test Statistics
-
-The native test program automatically calculates and displays:
-
-- Total number of test cases
-- Number of passed tests
-- Number of failed tests
-- Overall pass rate
-
-**Pass Rate = (Passed Tests / Total Tests) × 100**
-
-There are currently five defined test cases.
-
-### Test Results
-
-Record the actual results after running the native test program or checking the latest successful GitHub Actions workflow.
-
-| Metric | Result |
-|---|---:|
-| Total Tests | 5 |
-| Passed Tests | To be recorded |
-| Failed Tests | To be recorded |
-| Pass Rate | To be recorded |
-
-## 8. Automated Testing with GitHub Actions
-
-The project includes a GitHub Actions workflow located at:
-
-`.github/workflows/native-tests.yml`
-
-The workflow automatically:
-
-1. Checks out the repository.
-2. Compiles the native C test program using GCC.
-3. Runs the compiled test executable.
-4. Reports whether the test execution succeeds or fails.
-
-The workflow runs when changes are pushed to the repository or when a pull request is created.
-
-To view the results:
-
-1. Open the project repository on GitHub.
-2. Select the Actions tab.
-3. Open the latest Native Fan Tests workflow.
-4. Check the compilation and test execution results.
-
-## 9. Testing Limitations
-
-The native tests verify the software's operating-state handling and relay-selection logic using simulated GPIO outputs.
-
-They do not independently verify:
-
-- Physical relay-module operation
-- Actual fan motor operation or performance
-- Electrical wiring and connections
-- Voice-command recognition
-- Wi-Fi connectivity
-- AWS connectivity or remote-control functionality
-
-These require separate physical hardware or integration testing.
-
-## 10. Expected Project Outcome
-
-The expected outcome is an ESP32-based relay-control system that represents four operating levels through three relay outputs.
-
-The system demonstrates the correct selection of relay outputs, ensures that unsupported values are rejected, and provides native software tests and automated test execution for verifying the control logic.
-
-The project currently focuses on **ESP32 relay-control verification**, not the operation or performance of an actual fan motor.
+The video is stored in the repository under `docs/evidence/`.
+Limitations
+- The fan motor is not connected or physically tested in the currently documented scope.
+- The four fan levels are represented by relay-selection logic; actual fan RPM and airflow have not been measured.
+- Native tests verify software decision logic only.
+- A successful GitHub Actions firmware build verifies compilation, not physical operation.
+- Voice control, AWS communication, and remote access should be reported as completed only if they are integrated and demonstrated in a separate verified test.
+Future Improvements
+- Complete and document physical relay testing with the intended hardware.
+- Connect and test a compatible fan load using an appropriately designed and safely isolated electrical interface.
+- Measure actual fan speed or airflow for each operating level.
+- Complete and verify the intended voice-control and cloud communication features.
+- Add hardware-in-the-loop tests and record their results.
+Repository
+Source code and workflow history:
+https://github.com/WhimsyMushroom/voice-controlled-smart-fan
+AI Tool Used
+ChatGPT (CGPT), developed by OpenAI, was used as an AI assistance tool during the development and documentation of this project. It assisted with code explanations, troubleshooting, organizing the project structure, and preparing the README and laboratory report. All implementations and test results were reviewed against the actual project files and GitHub Actions results.
