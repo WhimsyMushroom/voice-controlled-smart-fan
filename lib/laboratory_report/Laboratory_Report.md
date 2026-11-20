@@ -1,15 +1,16 @@
 # Laboratory Report: ESP32-Based Smart Fan Relay-Control System
 
-**Course:** BCA152 â€“ Microcontrollers
-**Activity:**  Laboratory Activity No. 3
-**Student Name:** Emmery Kelsey V. Mendoza Shyane Novelle Canayan Miche Louie AcompaÃ±ado
+**Course:** BCA152 – Microcontrollers
+**Activity:** Laboratory Activity No. 3
+**Student Name:** Emmery Kelsey V. Mendoza, Shyane Novelle Canayan, Miche Louie Acompañado
 **Repository:** voice-controlled-smart-fan
 **Platform:** ESP32-WROOM / ESP32 Dev Module
 **Framework:** ESP-IDF
 **RTOS:** FreeRTOS
+**AI Tool Used:** ChatGPT (CGPT) – OpenAI
+**Website:** https://github.com/WhimsyMushroom/voice-controlled-smart-fan
 
 ---
-
 ## 1. Problem and Requirements
 
 ### 1.1 Problem Statement
