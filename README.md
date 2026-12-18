@@ -10,14 +10,18 @@
 [![CI](https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)](https://github.com/WhimsyMushroom/voice-controlled-smart-fan/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 
+
+</div>
+
+
 **Authors:**  
-Shyane Novelle R. Canayan · Miche Louie B. Acompañado · Emmery Mendoza
+Shyane Novelle R. Canayan  
+Miche Louie B. Acompañado  
+Emmery Mendoza  
 
 **Program:** BS Computer Applications — Mindanao State University – Iligan Institute of Technology (MSU-IIT)  
 **Course:** BCA152 – Microcontrollers  
 **Instructor:** Asst. Prof. Paul Rodolf P. Castor, M.Sc.
-
-</div>
 
 ---
 
